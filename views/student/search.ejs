@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Result Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .main-gradient {
+            background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        .dashboard-container {
+            background-color: #ffffff;
+            border-radius: 0;
+            border: 0;
+            min-height: 100vh;
+        }
+
+        .inner-section {
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .topper-banner {
+            background: linear-gradient(to bottom, #fffbeb, #fef3c7);
+            border: 2px dashed #fbbf24;
+        }
+
+        .portal-box {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+        }
+
+        .nav-link {
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            border-bottom: 2px solid white;
+        }
+    </style>
+</head>
+
+<body class="bg-blue-900 min-h-screen">
+
+    <div class="w-full dashboard-container overflow-hidden">
+
+        <header class="bg-[#1e3a8a] text-white overflow-hidden">
+
+            <!-- MOBILE: Only hamburger + expandable menu -->
+            <div class="md:hidden bg-[#1a3070] px-4 py-3 flex items-center">
+                <button id="mobileMenuBtn" type="button"
+                    class="inline-flex items-center justify-center w-10 h-10 rounded bg-blue-800/40 hover:bg-blue-800/60">
+                    <span class="text-white text-xl leading-none">☰</span>
+                </button>
+            </div>
+            <div id="mobileMenu" class="md:hidden hidden bg-[#1a3070] px-4 pb-4 border-t border-blue-700">
+                <div class="flex flex-col gap-2 pt-3">
+                    <a href="#" class="nav-link text-white">Home</a>
+                    <a href="#portal" class="nav-link text-white">Results</a>
+                    <a href="#toppers" class="nav-link text-white">Toppers</a>
+                    <a href="#achievements" class="nav-link text-white">Achievements</a>
+                    <a href="/admin/login"
+                        class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded shadow-md transition-colors">LOGIN
+                        / VIEW RESULTS</a>
+                </div>
+            </div>
+
+            <!-- TOP ROW: Logo + Name + Background Image -->
+            <div class="hidden md:flex relative items-center px-6 py-5" style="min-height: 140px;">
+
+                <!-- Background image with gradient overlay -->
+                <div class="hidden md:block absolute inset-0 z-0" style="
+    background-image: 
+        linear-gradient(to right, #1e3a8a 60%, rgba(30,58,138,0.97) 68%, rgba(30,58,138,0.85) 75%, rgba(30,58,138,0.5) 85%, rgba(30,58,138,0.0) 100%),
+        url('/public/images/banner.jpeg');
+    background-size: auto, 28% auto;
+    background-position: center, 100% -55px;
+    background-repeat: no-repeat, no-repeat;
+"></div>
+
+                <!-- Logo + School Name -->
+                <div class="relative z-10 flex items-center gap-3 ml-60">
+                    <div class="bg-white p-1 rounded-sm shadow-md" style="width: 72px; height: 72px; overflow: hidden;">
+                        <% if (settings.schoolLogo) { %>
+                            <img src="/uploads/<%= settings.schoolLogo %>" alt="Logo"
+                                style="width: 100%; height: 100%; object-fit: cover;" />
+                            <% } else { %>
+                                <img src="https://via.placeholder.com/40" alt="Logo" />
+                                <% } %>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight uppercase tracking-wide">
+                            <%= settings.schoolName %>
+                        </h1>
+                        <% if (settings.schoolAddress) { %>
+                            <p class="text-[12px] font-bold opacity-90">
+                                <%= settings.schoolAddress %>
+                            </p>
+                            <% } %>
+                                <% if (settings.schoolEstText) { %>
+                                    <p class="text-[12px] font-semibold opacity-80">
+                                        <%= settings.schoolEstText %>
+                                    </p>
+                                    <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM ROW: Nav bar -->
+            <div class="hidden md:flex bg-[#1a3070] px-6 py-2 items-center gap-3 border-t border-blue-700">
+                <div class="flex flex-wrap items-center gap-4 w-full">
+                    <a href="#" class="nav-link text-white border-b-2 border-white pb-0.5">Home</a>
+                    <a href="#portal" class="nav-link text-white">Results</a>
+                    <a href="#toppers" class="nav-link text-white">Toppers</a>
+                    <a href="#achievements" class="nav-link text-white">Achievements</a>
+                    <!-- <a href="#" class="nav-link text-white">Profile</a>
+                    <a href="#announcements" class="nav-link text-white">Help</a> -->
+                    <a href="/admin/login"
+                        class="ml-auto bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded shadow-md transition-colors">LOGIN
+                        / VIEW RESULTS</a>
+                </div>
+            </div>
+
+        </header>
+
+
+
+        <div class="p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+            <div class="lg:col-span-12" id="toppers">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <h3 class="font-bold text-base text-gray-700">RESULT TOPPERS <span
+                            class="text-gray-400 font-normal">(Slide <span id="topperSlideIndex">1</span> of <span
+                                id="topperSlideTotal">3</span>)</span></h3>
+                    <div class="flex items-center gap-2">
+                        <button id="topperPrev" type="button"
+                            class="text-xs text-gray-500 border bg-white rounded-full w-8 h-8 hover:bg-gray-50">❮</button>
+                        <button id="topperNext" type="button"
+                            class="text-xs text-gray-500 border bg-white rounded-full w-8 h-8 hover:bg-gray-50">❯</button>
+                    </div>
+                </div>
+
+                <div class="relative overflow-hidden rounded-xl">
+                    <div id="topperTrack" class="flex transition-transform duration-500 ease-out"
+                        style="transform: translateX(0%);">
+                        <div class="min-w-full">
+                            <div class="topper-banner p-4 sm:p-6 rounded-xl text-center shadow-inner">
+                                <h4 class="text-red-600 font-black text-xl sm:text-2xl italic tracking-widest">
+                                    CONGRATULATIONS!</h4>
+                                <p class="text-base font-bold text-blue-900 mb-4">ACADEMIC TOPPERS</p>
+                                <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                                    <% const s1=(settings.slider1Students && settings.slider1Students.length) ?
+                                        settings.slider1Students : []; %>
+                                        <% for (let i=0; i < 3; i++) { const st=s1[i] || {}; %>
+                                            <div class="bg-white/50 p-2 sm:p-3 rounded-lg">
+                                                <img src="<%= st.photo ? ('/uploads/' + st.photo) : 'https://via.placeholder.com/80' %>"
+                                                    class="rounded-full mx-auto border-2 border-yellow-400 w-24 h-24 sm:w-32 sm:h-32 object-cover"
+                                                    alt="Topper" />
+                                                <p class="text-sm sm:text-base font-bold mt-2">
+                                                    <%= st.name || ('Topper ' + (i + 1)) %></p>
+                                        <p class="text-blue-700 font-black text-base sm:text-lg"><%= st.percentage || '' %></p>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="min-w-full">
+                            <div class="topper-banner p-4 sm:p-6 rounded-xl text-center shadow-inner">
+                                <h4 class="text-red-600 font-black text-xl sm:text-2xl italic tracking-widest">WELL
+                                    DONE!</h4>
+                                <p class="text-base font-bold text-blue-900 mb-4">TOP IMPROVEMENTS</p>
+                                <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                                    <% const s2 = (settings.slider2Students && settings.slider2Students.length) ? settings.slider2Students : []; %>
+                                    <% for (let i = 0; i < 3; i++) { const st = s2[i] || {}; %>
+                                    <div class="bg-white/50 p-2 sm:p-3 rounded-lg">
+                                        <img src="<%= st.photo ? (' /uploads/' + st.photo)
+                                                        : 'https://via.placeholder.com/80' %>"
+                                                        class="rounded-full mx-auto border-2 border-yellow-400 w-24 h-24
+                                                        sm:w-32 sm:h-32 object-cover" alt="Student" />
+                                                        <p class="text-sm sm:text-base font-bold mt-2">
+                                                            <%= st.name || ('Student ' + (i + 1)) %></p>
+                                        <p class="text-blue-700 font-black text-base sm:text-lg"><%= st.percentage || '' %></p>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="min-w-full">
+                            <div class="topper-banner p-4 sm:p-6 rounded-xl text-center shadow-inner">
+                                <h4 class="text-red-600 font-black text-xl sm:text-2xl italic tracking-widest">PROUD
+                                    MOMENT!</h4>
+                                <p class="text-base font-bold text-blue-900 mb-4">STUDENT INFORMATION</p>
+                                <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                                    <% const s3 = (settings.slider3Students && settings.slider3Students.length) ? settings.slider3Students : []; %>
+                                    <% for (let i = 0; i < 3; i++) { const st = s3[i] || {}; %>
+                                    <div class="bg-white/50 p-2 sm:p-3 rounded-lg">
+                                        <img src="<%= st.photo ? (' /uploads/' + st.photo)
+                                                                : 'https://via.placeholder.com/80' %>"
+                                                                class="rounded-full mx-auto border-2 border-yellow-400
+                                                                w-24 h-24 sm:w-32 sm:h-32 object-cover" alt="Student" />
+                                                                <p class="text-sm sm:text-base font-bold mt-2">
+                                                                    <%= st.name || ('Student ' + (i + 1)) %></p>
+                                        <p class="text-blue-700 font-black text-base sm:text-lg"><%= st.percentage || '' %></p>
+                                        <div class="text-sm font-bold"><%= st.className || '' %></div>
+                                        <div class="text-sm text-gray-600"><%= st.passStatus || '' %></div>
+                                    </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-8">
+    <div>
+        <h3 class="font-bold text-base text-gray-700 mb-3 border-b pb-1">PARENT REVIEWS & TESTIMONIALS</h3>
+        <div class="space-y-3">
+
+    <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border">
+        <div>
+            <div class="text-yellow-500 text-sm">★★★★★ <span class="text-gray-400">Mrs. Priya Sharma</span></div>
+            <p class="text-sm italic text-gray-600">"The academic standard and transparency of results are excellent. My child is proud to be a student here."</p>
+            <p class="text-sm font-bold text-blue-900 mt-1">Parent</p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border">
+        <div>
+            <div class="text-yellow-500 text-sm">★★★★★ <span class="text-gray-400">Mr. Rajesh Kumar</span></div>
+            <p class="text-sm italic text-gray-600">"Outstanding teaching staff and very supportive environment. The result portal is very easy to use."</p>
+            <p class="text-sm font-bold text-blue-900 mt-1">Parent</p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border">
+        <div>
+            <div class="text-yellow-500 text-sm">★★★★☆ <span class="text-gray-400">Mrs. Sunita Verma</span></div>
+            <p class="text-sm italic text-gray-600">"Very impressed with the school' s dedication towards students.
+                                                                        Results are always declared on time."</p>
+                                                                        <p class="text-sm font-bold text-blue-900 mt-1">
+                                                                            Parent</p>
+                                            </div>
+                                </div>
+
+                                <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border">
+                                    <div>
+                                        <div class="text-yellow-500 text-sm">★★★★★ <span class="text-gray-400">Mr. Amit
+                                                Singh</span></div>
+                                        <p class="text-sm italic text-gray-600">"The online result system is a great
+                                            initiative. It saves time and is very convenient for parents."</p>
+                                        <p class="text-sm font-bold text-blue-900 mt-1">Parent</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-lg border">
+                                    <div>
+                                        <div class="text-yellow-500 text-sm">★★★★★ <span class="text-gray-400">Mrs.
+                                                Kavita Gupta</span></div>
+                                        <p class="text-sm italic text-gray-600">"Excellent school with highly qualified
+                                            teachers. My daughter has improved a lot since joining."</p>
+                                        <p class="text-sm font-bold text-blue-900 mt-1">Parent</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 space-y-8" id="portal">
+                        <div>
+                            <h3 class="font-bold text-base text-gray-700 mb-2 uppercase">Quick Access Portal</h3>
+                            <div class="portal-box p-6 rounded-xl shadow-sm">
+                                <% if (errors && errors.length) { %>
+                                    <div class="mb-4 rounded-md border border-red-200 bg-red-50 p-3">
+                                        <% errors.forEach(function(e){ %>
+                                            <div class="text-sm text-red-700 font-semibold">
+                                                <%= e.msg %>
+                                            </div>
+                                            <% }) %>
+                                    </div>
+                                    <% } %>
+
+                                        <form method="POST" action="/result" class="grid grid-cols-2 gap-4">
+                                            <div class="relative">
+                                                <input type="text" name="rollNumber"
+                                                    value="<%= values.rollNumber || '' %>" placeholder="Enter Roll No."
+                                                    class="w-full p-2 border rounded-md text-base outline-none focus:ring-1 focus:ring-blue-400"
+                                                    required>
+                                                <span class="absolute right-2 top-2 text-gray-400 text-base">#</span>
+                                            </div>
+                                            <div class="relative">
+                                                <input type="date" name="dob" value="<%= values.dob || '' %>"
+                                                    class="w-full p-2 border rounded-md text-base outline-none focus:ring-1 focus:ring-blue-400 text-gray-500"
+                                                    required>
+                                            </div>
+                                            <div class="col-span-2">
+                                                <input type="text" name="fatherName"
+                                                    value="<%= values.fatherName || '' %>" placeholder="Father' s Name"
+                                                    class="w-full p-2 border rounded-md text-base outline-none focus:ring-1 focus:ring-blue-400"
+                                                    required>
+                                            </div>
+                                            <button type="submit"
+                                                class="col-span-2 bg-blue-800 text-white font-bold py-2 text-base rounded-md hover:bg-blue-900 transition-colors shadow-md">VIEW
+                                                RESULT</button>
+                                        </form>
+
+                                        <div class="mt-3 text-sm text-gray-500">
+                                            <span class="font-bold text-red-600">
+                                                <%= settings.disclaimerText %>
+                                            </span>
+                                        </div>
+                            </div>
+                        </div>
+
+                        <div id="achievements">
+                            <h3 class="font-bold text-base text-gray-700 mb-2 uppercase flex justify-between">
+                                Student
+                                Achievements
+                                <span class="text-xs">❮ ❯</span>
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-blue-900 text-white p-3 rounded-lg text-sm">
+                                    <p class="font-bold mb-1">STATE SPORTS CHAMPIONS</p>
+                                    <div
+                                        class="h-192 bg-blue-800 rounded mb-2 overflow-hidden flex items-center justify-center">
+                                        <img src="/uploads/2.jpg" class="w-full h-full object-cover opacity-80"
+                                            alt="Achievement" />
+                                    </div>
+                                    <p class="opacity-80">State Level Sports Champion</p>
+                                </div>
+                                <div class="bg-blue-800 text-white p-3 rounded-lg text-sm">
+                                    <p class="font-bold mb-1">SCIENCE EXHIBITION WINNERS</p>
+                                    <div
+                                        class="h-198 bg-blue-700 rounded mb-2 overflow-hidden flex items-center justify-center">
+                                        <img src="/uploads/shanza_sami.jpeg"
+                                            class="w-full h-full object-cover opacity-80" alt="Achievement" />
+                                    </div>
+                                    <p class="opacity-80">1st Prize - State Science and Technology</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 space-y-6" id="announcements">
+                        <div class="bg-white p-4 rounded-xl border-l-4 border-blue-600 shadow-sm">
+                            <h3 class="font-bold text-base text-gray-700 mb-4 border-b pb-1">IMPORTANT ANNOUNCEMENTS
+                            </h3>
+                            <div id="announcementsMarquee" class="overflow-hidden" style="max-height: 320px;">
+                            <ul id="announcementsList" class="space-y-4">
+                                <% if (settings.announcements && settings.announcements.length) { %>
+                                <% settings.announcements.forEach(function(a){ %>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900"><%= a.title %></p>
+                                    <p class="text-xs text-gray-500"><%= a.description %></p>
+                                </li>
+                                <% }) %>
+                                <% } else { %>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Result Dates</p>
+                                    <p class="text-xs text-gray-500">Annual examination results will be declared soon.
+                                        Stay tuned for updates.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Re-evaluation Notice</p>
+                                    <p class="text-xs text-gray-500">Students can apply for re-evaluation within 15 days
+                                        of result declaration.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Merit List</p>
+                                    <p class="text-xs text-gray-500">Merit list will be displayed on the school notice
+                                        board after result declaration.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Annual Sports Day</p>
+                                    <p class="text-xs text-gray-500">Annual Sports Day will be held on 15th March. All
+                                        students must participate.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Parent-Teacher Meeting</p>
+                                    <p class="text-xs text-gray-500">PTM is scheduled for next Saturday. Parents are
+                                        requested to attend.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Fee Submission Deadline</p>
+                                    <p class="text-xs text-gray-500">Last date for fee submission is 30th of this month.
+                                        Avoid late fine charges.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">New Admission Open</p>
+                                    <p class="text-xs text-gray-500">Admissions for session 2025-26 are now open.
+                                        Contact the school office for details.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Holiday Notice</p>
+                                    <p class="text-xs text-gray-500">School will remain closed on account of national
+                                        holidays. Check the calendar.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Scholarship Exam</p>
+                                    <p class="text-xs text-gray-500">Scholarship examination for meritorious students
+                                        will be held next month.</p>
+                                </li>
+                                <li>
+                                    <p class="text-sm font-bold text-blue-900">Science Exhibition</p>
+                                    <p class="text-xs text-gray-500">Inter-school science exhibition is scheduled.
+                                        Students can register with their class teacher.</p>
+                                </li>
+                                <% } %>
+                            </ul>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button"
+                                class="bg-gray-100 p-2 text-sm font-bold rounded hover:bg-gray-200">Leaderboard</button>
+                            <a href="#portal"
+                                class="bg-gray-100 p-2 text-sm font-bold rounded hover:bg-gray-200 text-center">Quick
+                                Results</a>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="bg-gray-50 border-t p-3 text-center">
+                    <p class="text-sm text-gray-800">
+                        <span>© <%= new Date().getFullYear() %>
+                                <%= settings.schoolName %>. All Rights Reserved.</span> |
+                        <a href="#" class="hover:text-blue-600 px-1">Contact</a> |
+                        <a href="#" class="hover:text-blue-600 px-1">Privacy Policy</a>
+                    </p>
+                    <p class="text-sm text-gray-800">
+                        <%= settings.footerText %>
+                    </p>
+                </footer>
+            </div>
+
+            <script>
+                (function () {
+                    var mobileBtn = document.getElementById('mobileMenuBtn');
+                    var mobileMenu = document.getElementById('mobileMenu');
+                    if (mobileBtn && mobileMenu) {
+                        mobileBtn.addEventListener('click', function () {
+                            if (mobileMenu.classList.contains('hidden')) {
+                                mobileMenu.classList.remove('hidden');
+                            } else {
+                                mobileMenu.classList.add('hidden');
+                            }
+                        });
+                    }
+
+                    var marquee = document.getElementById('announcementsMarquee');
+                    var list = document.getElementById('announcementsList');
+                    if (marquee && list) {
+                        var timerId;
+
+                        function step() {
+                            if (!list.firstElementChild || list.children.length < 2) return;
+
+                            var first = list.firstElementChild;
+                            var h = first.getBoundingClientRect().height;
+                            list.style.transition = 'transform 600ms ease';
+                            list.style.transform = 'translateY(' + (-1 * (h + 16)) + 'px)';
+
+                            var done = false;
+                            function onEnd() {
+                                if (done) return;
+                                done = true;
+                                list.removeEventListener('transitionend', onEnd);
+                                list.style.transition = 'none';
+                                list.style.transform = 'translateY(0px)';
+                                list.appendChild(first);
+                            }
+
+                            list.addEventListener('transitionend', onEnd);
+                        }
+
+                        function start() {
+                            if (timerId) window.clearInterval(timerId);
+                            timerId = window.setInterval(step, 2500);
+                        }
+
+                        marquee.addEventListener('mouseenter', function () {
+                            if (timerId) window.clearInterval(timerId);
+                        });
+                        marquee.addEventListener('mouseleave', function () {
+                            start();
+                        });
+
+                        start();
+                    }
+
+                    var track = document.getElementById('topperTrack');
+                    var prevBtn = document.getElementById('topperPrev');
+                    var nextBtn = document.getElementById('topperNext');
+                    var idxEl = document.getElementById('topperSlideIndex');
+                    var totalEl = document.getElementById('topperSlideTotal');
+
+                    if (!track || !prevBtn || !nextBtn || !idxEl || !totalEl) return;
+
+                    var total = track.children.length;
+                    totalEl.textContent = String(total);
+                    var index = 0;
+
+                    function render() {
+                        track.style.transform = 'translateX(' + (index * -100) + '%)';
+                        idxEl.textContent = String(index + 1);
+                    }
+
+                    function next() {
+                        index = (index + 1) % total;
+                        render();
+                    }
+
+                    function prev() {
+                        index = (index - 1 + total) % total;
+                        render();
+                    }
+
+                    prevBtn.addEventListener('click', prev);
+                    nextBtn.addEventListener('click', next);
+
+                    var timer = window.setInterval(next, 6000);
+                    var container = document.getElementById('toppers');
+                    if (container) {
+                        container.addEventListener('mouseenter', function () { window.clearInterval(timer); });
+                        container.addEventListener('mouseleave', function () { timer = window.setInterval(next, 6000); });
+                    }
+
+                    render();
+                })();
+            </script>
+
+</body>
+
+</html>
