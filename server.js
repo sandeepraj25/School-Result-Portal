@@ -36,6 +36,7 @@ app.use(
     },
   })
 );
+
 app.use(cors());
 app.use(morgan('dev'));
 app.use(express.json());
@@ -54,15 +55,41 @@ app.use('/', studentRoutes);
 
 app.use(errorHandler);
 
-const start = async () => {
-  await connectDB();
-  const port = process.env.PORT || 5000;
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
+// Connect DB once before handling requests
+let isConnected = false;
+
+const initApp = async () => {
+  if (!isConnected) {
+    await connectDB();
+    isConnected = true;
+    console.log('Database connected');
+  }
 };
 
-start().catch((err) => {
-  console.error(err);
-  process.exit(1);
+// Vercel handler
+app.use(async (req, res, next) => {
+  try {
+    await initApp();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
+
+// Local server run only
+if (require.main === module) {
+  (async () => {
+    try {
+      await initApp();
+      const port = process.env.PORT || 5000;
+      app.listen(port, () => {
+        console.log(`Server running on port ${port}`);
+      });
+    } catch (err) {
+      console.error(err);
+      process.exit(1);
+    }
+  })();
+}
+
+module.exports = app;
